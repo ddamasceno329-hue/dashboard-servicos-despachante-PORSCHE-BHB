@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serviços Novembro 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de despachante, direto, contábil, sem enfeite.
+   IDEA: um instrumento de bancada — cada serviço é uma barra de entrada dividida em saída e lucro.
+   PICTURE: barras horizontais grandes por serviço e por modelo, com a parte do lucro em destaque.
+   COLOUR and TYPE: alumínio #e9eaec, preto, ponteiro laranja #ff4f00; noite #141517. Geist.
+   LAYOUT: filtros no topo, quatro leituras, barras lado a lado, tabela completa no fim. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#cfd1d5,#2e3136);--acc:#ff4f00;--cost:light-dark(#9da2aa,#555b63);--warn:light-dark(#b4232c,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1280px;margin:0 auto}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.08;margin:0 0 6px;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 14px;font-weight:600}
+.sub{color:var(--mute);margin:0;font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select:focus,input:focus,button:focus{outline:2px solid var(--acc);outline-offset:1px}
+.range{display:flex;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;align-self:end}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k span{font-size:13px;color:var(--mute)}
+.k.hl b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:22px;display:flex;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--cost)}.bar .p{background:var(--acc)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.flow{display:grid;gap:10px}
+.flow .line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.flow .line:last-child{border:0;font-weight:600;font-size:18px}
+.flow .neg{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 6px;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.on{border-color:var(--acc);color:var(--acc)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr) 5.6em;font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+  <h1 id="title">Serviços de novembro</h1>
+  <p class="sub">Despachante · revenda Porsche · DETRAN-MG · abas PORSHE BHB (lojista) e LOJA (avulsos) da planilha SERVIÇO NOVEMBRO 2026</p>
+
+  <form class="filters" id="f">
+    <label>Modelo Porsche<select id="fModelo"></select></label>
+    <label>Cidade<select id="fCidade"></select></label>
+    <label>Serviço<select id="fServico"></select></label>
+    <label>Placa<input id="fPlaca" placeholder="Ex.: KHK3666" autocomplete="off"></label>
+    <label>Valor (R$)<span class="range"><input id="fMin" type="number" inputmode="numeric" placeholder="mín"><input id="fMax" type="number" inputmode="numeric" placeholder="máx"></span></label>
+    <label>Troca de placa<select id="fTroca"><option value="">Todos</option><option>Sim</option><option>Não</option></select></label>
+    <label>Urgente<select id="fUrg"><option value="">Todos</option><option>Sim</option><option>Não</option></select></label>
+    <label>Origem<select id="fOrigem"></select></label>
+    <button type="button" id="reset">Limpar filtros</button>
+  </form>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Valor de serviço: quanto vira lucro</h2>
+      <div class="legend"><span><i style="background:var(--cost)"></i>Saída (placa + taxas)</span><span><i style="background:var(--acc)"></i>Lucro (honorário)</span></div>
+      <div id="bySvc"></div>
+    </section>
+    <section class="panel">
+      <h2>Por modelo Porsche</h2>
+      <div class="legend"><span><i style="background:var(--cost)"></i>Saída</span><span><i style="background:var(--acc)"></i>Lucro</span></div>
+      <div id="byMod"></div>
+    </section>
+    <section class="panel">
+      <h2>Entrada e saída</h2>
+      <div class="flow" id="flow"></div>
+      <p class="note">Nenhum serviço tem PAGAMENTO preenchido na planilha, então toda a entrada ainda está a receber; as saídas (placa e taxas DETRAN/ECV) já são custo.</p>
+    </section>
+    <section class="panel">
+      <h2>Por cidade e troca de placa</h2>
+      <div id="byCity"></div>
+      <div id="byTroca" style="margin-top:14px"></div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:12px">
+    <h2 id="tblTitle">Serviços</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Data</th><th>Origem</th><th>Cliente</th><th>Serviço</th><th>Cidade</th><th>Placa</th><th>Modelo</th><th>Troca placa</th><th>Urgente</th><th class="num">Valor</th><th class="num">Saída</th><th class="num">Lucro</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="note">Cidade vem do nome do serviço (BH, CONT = Contagem); "TRANSF COM PLACA" não informa a cidade. Modelos padronizados: PANAMEIRA → Panamera, BOXESTER → Boxster. Urgente = DOC. NA HORA preenchido ou serviço "URGENTE" (nenhum em novembro).</p>
+    <p class="note warn" id="alerts"></p>
+  </section>
+</div>
+
+<script>
+{
+const RAW=[
+["2026-11-29","Lojista","MARCO AURELIO","TRANSF BH","KHK3666","CAYENNE",650,0,0,0],
+["2026-11-29","Lojista","AMANDA OLIVEIRA","TRANSF CONT","FGV1111","MACAN",650,0,283.71,0],
+["2026-11-29","Lojista","BRUNO MARQUES","TRANSF BH","KKK2326","PANAMEIRA",650,0,283.71,0],
+["2026-11-29","Lojista","VLM NEGOCIOS","TRANSF COM PLACA","BHI2233","TAYCAN",900,160,283.71,0],
+["2026-11-29","Lojista","LUCAS LEIVA","TRANSF BH","MGM6H55","911",650,0,283.71,0],
+["2026-11-29","Lojista","MARCELA MARCELLY","TRANSF CONT","LLI6I33","718",750,0,283.71,0],
+["2026-11-29","Lojista","JOAO PEDRO","TRANSF BH","MMN3326","CAYMAN ",650,0,283.71,0],
+["2026-11-29","Lojista","LUIZ GUSATAVO","TRANSF COM PLACA","OLY5623","BOXESTER",900,160,283.71,0],
+["2026-11-30","Avulso","VERA LUCIA","TRANSF BH","HGU9999","PANAMERA",980,0,283.71,0],
+["2026-11-30","Avulso","MYK WILL","TRANSF CONT","FGH5E66","TAYCAN",980,0,283.71,0],
+["2026-11-30","Avulso","VILA VILAGEM","TRANSF BH PLACA","WQE2211","CAYENNE",1380,160,283.71,0]
+];
+const FIX={PANAMEIRA:"Panamera",BOXESTER:"Boxster"};
+const cap=s=>s.charAt(0)+s.slice(1).toLowerCase();
+const modelo=m=>{m=m.trim().toUpperCase();return FIX[m]||(/^\d+$/.test(m)?m:cap(m))};
+const cidade=s=>/\bBH\b/.test(s)?"Belo Horizonte":/\bCONT\b/.test(s)?"Contagem":"Não informada";
+const D=RAW.map(([d,o,cl,sv,pl,md,v,plc,tx,doc])=>{const said=plc+tx+doc;return{d,o,cl,sv,pl,md:modelo(md),cid:cidade(sv),troca:plc>0?"Sim":"Não",urg:(doc>0||/URGENTE/.test(sv))?"Sim":"Não",v,plc,tx,said,luc:v-said}});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const brl0=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const uniq=k=>[...new Set(D.map(r=>r[k]))].sort((a,b)=>String(a).localeCompare(String(b),"pt-BR",{numeric:true}));
+const fill=(id,k)=>{$(id).innerHTML='<option value="">Todos</option>'+uniq(k).map(x=>`<option>${esc(x)}</option>`).join('')};
+fill("fModelo","md");fill("fCidade","cid");fill("fServico","sv");fill("fOrigem","o");
+
+const filtered=()=>{
+  const m=$("fModelo").value,c=$("fCidade").value,s=$("fServico").value,p=$("fPlaca").value.trim().toUpperCase(),
+    mn=parseFloat($("fMin").value),mx=parseFloat($("fMax").value),t=$("fTroca").value,u=$("fUrg").value,o=$("fOrigem").value;
+  return D.filter(r=>(!m||r.md===m)&&(!c||r.cid===c)&&(!s||r.sv===s)&&(!p||r.pl.includes(p))&&(isNaN(mn)||r.v>=mn)&&(isNaN(mx)||r.v<=mx)&&(!t||r.troca===t)&&(!u||r.urg===u)&&(!o||r.o===o));
+};
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
+const group=(a,k)=>{const g={};a.forEach(r=>{(g[r[k]]??={n:0,v:0,said:0,luc:0});g[r[k]].n++;g[r[k]].v+=r.v;g[r[k]].said+=r.said;g[r[k]].luc+=r.luc});return Object.entries(g).sort((x,y)=>y[1].v-x[1].v)};
+const bars=(a,k)=>{
+  const g=group(a,k);if(!g.length)return '<p class="empty">Nenhum serviço com esses filtros.</p>';
+  const max=Math.max(...g.map(x=>x[1].v));
+  return g.map(([n,x])=>`<div class="row" title="${esc(n)}: entrada ${brl(x.v)}, saída ${brl(x.said)}, lucro ${brl(x.luc)}"><span class="n">${esc(n)} <small style="color:var(--mute)">×${x.n}</small></span><div class="bar" style="background:none"><i class="c" style="width:${x.said/max*100}%"></i><i class="p" style="width:${x.luc/max*100}%"></i></div><span class="v">${brl0(x.luc)}</span></div>`).join('');
+};
+
+const render=()=>{
+  const a=filtered(),ent=sum(a,"v"),sai=sum(a,"said"),luc=sum(a,"luc"),plc=sum(a,"plc"),tx=sum(a,"tx");
+  const mg=ent?luc/ent*100:0,tk=a.length?ent/a.length:0,tr=a.filter(r=>r.troca==="Sim").length;
+  $("title").textContent=a.length?`${brl0(luc)} de lucro em ${brl0(ent)} de serviços — ${mg.toFixed(0)}% de margem`:"Nenhum serviço com esses filtros";
+  $("kpis").innerHTML=[
+    ["Valor de serviço (entrada)",brl(ent),""],["Saída (custos repassados)",brl(sai),""],["Lucro",brl(luc),"hl"],
+    ["Margem",mg.toFixed(1).replace(".",",")+"%",""],["Serviços · ticket médio",`${a.length} · ${brl0(tk)}`,""],["Com troca de placa",`${tr} de ${a.length}`,""]
+  ].map(([l,v,c])=>`<div class="k ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $("bySvc").innerHTML=bars(a,"sv");
+  $("byMod").innerHTML=bars(a,"md");
+  $("byCity").innerHTML=bars(a,"cid");
+  $("byTroca").innerHTML=bars(a.map(r=>({...r,tl:"Troca de placa: "+r.troca})),"tl");
+  $("flow").innerHTML=[
+    ["(+) Entrada — valor dos serviços",brl(ent),""],["(−) Placas",brl(plc),"neg"],["(−) Taxas DETRAN + ECV",brl(tx),"neg"],
+    ["(−) Doc. na hora / vistoria",brl(sai-plc-tx),"neg"],["(=) Lucro",brl(luc),""]
+  ].map(([l,v,c])=>`<div class="line ${c}"><span>${l}</span><span>${v}</span></div>`).join('');
+  $("tblTitle").textContent=`Serviços (${a.length} de ${D.length})`;
+  $("tb").innerHTML=a.length?a.map(r=>`<tr><td>${esc(r.d.split("-").reverse().slice(0,2).join("/"))}</td><td>${esc(r.o)}</td><td>${esc(r.cl)}</td><td>${esc(r.sv)}</td><td>${esc(r.cid)}</td><td>${esc(r.pl)}</td><td>${esc(r.md)}</td><td><span class="tag ${r.troca==="Sim"?"on":""}">${r.troca}</span></td><td><span class="tag ${r.urg==="Sim"?"on":""}">${r.urg}</span></td><td class="num">${brl(r.v)}</td><td class="num">${brl(r.said)}</td><td class="num">${brl(r.luc)}</td></tr>`).join(''):'<tr><td colspan="12" class="empty">Nenhum serviço com esses filtros.</td></tr>';
+  const z=a.filter(r=>r.tx===0);
+  $("alerts").textContent=z.length?`Atenção: ${z.map(r=>r.pl).join(", ")} está com TAXA zerada na planilha — o lucro dessa linha pode estar superestimado em até ${brl(283.71*z.length)}.`:"";
+};
+["fModelo","fCidade","fServico","fTroca","fUrg","fOrigem"].forEach(id=>$(id).addEventListener("change",render));
+["fPlaca","fMin","fMax"].forEach(id=>$(id).addEventListener("input",render));
+$("reset").addEventListener("click",()=>{$("f").reset();render()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+render();
+}
+</script>
+</body>
+</html>
